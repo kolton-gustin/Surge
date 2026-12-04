@@ -3,6 +3,14 @@
   padding-bottom: 32px;
 }
 
+.exercise-navigation { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; }
+.exercise-navigation span { flex: 1; min-width: 0; text-align: center; color: var(--ink); font: 500 20px/1.15 var(--serif); }
+.exercise-navigation button { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid #e5d7d2; border-radius: 50%; background: #fff; color: var(--red); font: 500 14px/1 "DM Sans", sans-serif; box-shadow: 0 3px 10px rgba(31, 33, 32, .06); cursor: pointer; transition: background .18s ease, border-color .18s ease, transform .18s ease; }
+.exercise-navigation button:not(:disabled):hover { background: #fff7f5; border-color: var(--red); }
+.exercise-navigation button:not(:disabled):active { transform: scale(.94); }
+.exercise-navigation button:disabled { opacity: .35; box-shadow: none; cursor: default; }
+.exercise-navigation button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
 .workout-page .page-header {
   align-items: flex-start;
   gap: 14px;
@@ -341,7 +349,7 @@
   border-radius: 50%;
   background: #f0f0ed;
   color: #a6aaa4;
-  font-size: 20px;
+  font-size: 14px;
 }
 
 .workout-page .next-exercise-card.ready {

@@ -12,6 +12,7 @@ const formatDate = (value) => {
 };
 
 function TrendChart({ entries, label, emptyMessage }) {
+  const [selectedId, setSelectedId] = useState(null);
   const recent = entries.slice(0, 8).reverse();
   if (!recent.length) return <p className="progress-empty">{emptyMessage}</p>;
 
@@ -30,14 +31,15 @@ function TrendChart({ entries, label, emptyMessage }) {
 
   return (
     <>
-      <svg className="progress-chart" viewBox="0 0 320 140" role="img" aria-label={`${label} from ${formatDate(recent[0].date)} to ${formatDate(recent.at(-1).date)}; latest ${formatWeight(recent.at(-1).value)} pounds`}>
+      <svg className="progress-chart" viewBox="0 0 320 140" role="group" aria-label={`${label} chart`}>
         <path className="progress-chart-grid" d="M18 20H302 M18 70H302 M18 120H302" />
         {area && <polygon className="progress-chart-area" points={area} />}
         {coordinates.length > 1 && <polyline className="progress-chart-line" points={line} />}
         {coordinates.map((point, index) => (
-          <circle className="progress-chart-point" key={recent[index].id} cx={point.x} cy={point.y} r={index === coordinates.length - 1 ? 5 : 3.5} />
+          <g key={recent[index].id} role="button" tabIndex="0" aria-label={`${formatDate(recent[index].date)}: ${formatWeight(recent[index].value)} pounds${recent[index].reps != null ? `, ${recent[index].reps} reps` : ""}`} onClick={() => setSelectedId(recent[index].id)} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedId(recent[index].id); } }}><circle cx={point.x} cy={point.y} r="16" fill="transparent" /><circle className="progress-chart-point" cx={point.x} cy={point.y} r={index === coordinates.length - 1 ? 5 : 3.5} /></g>
         ))}
       </svg>
+      {recent.find((entry) => entry.id === selectedId) && (() => { const entry = recent.find((item) => item.id === selectedId); return <p className="progress-point-detail" role="status">{formatDate(entry.date)} · {formatWeight(entry.value)} lb{entry.reps != null ? ` × ${entry.reps} reps` : ""}</p>; })()}
       <div className="progress-chart-dates">
         <span>{formatDate(recent[0].date)}</span>
         {recent.length > 1 && <span>{formatDate(recent.at(-1).date)}</span>}
@@ -129,7 +131,7 @@ function ProgressPage({ state, templates, setState, onLogWeight }) {
   const weightChange = latestWeight && previousWeight ? latestWeight.value - previousWeight.value : null;
   const trendEntries = body
     ? weighIns
-    : selectedLiftHistory.map((entry) => ({ id: entry.id, date: entry.completedAt, value: entry.weightLb }));
+    : selectedLiftHistory.map((entry) => ({ id: entry.id, date: entry.completedAt, value: entry.weightLb, reps: entry.reps }));
 
   return (
     <section className="page progress-page">

@@ -172,6 +172,10 @@
   height: auto;
 }
 
+.progress-chart [role="button"] { cursor: pointer; }
+.progress-chart [role="button"]:focus-visible { outline: 2px solid var(--red); }
+.progress-point-detail { margin: 4px 0; color: var(--red); font-size: 13px; font-weight: 700; text-align: center; }
+
 .progress-chart-grid {
   fill: none;
   stroke: #e8e8e3;

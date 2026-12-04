@@ -27,6 +27,7 @@ const initialState = {
 };
 
 const activeExerciseStorageKey = (sessionId) => `surge_active_exercise_${sessionId}`;
+const restStorageKey = (sessionId) => `surge_rest_until_${sessionId}`;
 
 function savedActiveExerciseIndex(sessionId) {
   if (!sessionId) return 0;
@@ -54,7 +55,7 @@ export default function App() {
 
   const refresh = async (currentTemplates = templates) => {
     const data = await loadWorkoutData(currentTemplates);
-    setState((current) => ({ ...initialState, ...data, progressMode: current.progressMode, selectedLiftKey: current.selectedLiftKey, activeExerciseIndex: Math.min(current.activeExerciseIndex || 0, Math.max(0, (data.activeSession?.exercises.length || 1) - 1)) }));
+    setState((current) => ({ ...initialState, ...data, activeSession: data.activeSession && current.activeSession?.id === data.activeSession.id ? { ...data.activeSession, restUntil: current.activeSession.restUntil } : data.activeSession, progressMode: current.progressMode, selectedLiftKey: current.selectedLiftKey, activeExerciseIndex: Math.min(current.activeExerciseIndex || 0, Math.max(0, (data.activeSession?.exercises.length || 1) - 1)) }));
     return data;
   };
 
@@ -101,6 +102,9 @@ export default function App() {
     Promise.all([loadWorkoutTemplates(),]).then(async ([loadedTemplates]) => {
       const data = await loadWorkoutData(loadedTemplates);
       if (!alive) return;
+      if (data.activeSession) {
+        try { data.activeSession.restUntil = Number(window.localStorage.getItem(restStorageKey(data.activeSession.id))) || null; } catch { /* Storage unavailable. */ }
+      }
       setTemplates(loadedTemplates);
       setState((current) => ({
         ...initialState,
@@ -128,6 +132,15 @@ export default function App() {
       // The workout can still be resumed from the beginning if storage is unavailable.
     }
   }, [state.activeSession?.id, state.activeExerciseIndex]);
+
+  useEffect(() => {
+    const active = state.activeSession;
+    if (!active) return;
+    try {
+      if (active.restUntil) window.localStorage.setItem(restStorageKey(active.id), String(active.restUntil));
+      else window.localStorage.removeItem(restStorageKey(active.id));
+    } catch { /* Storage unavailable. */ }
+  }, [state.activeSession?.id, state.activeSession?.restUntil]);
 
   useEffect(() => {
     if (!celebrating) return undefined;
