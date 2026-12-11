@@ -10,6 +10,7 @@
 .exercise-navigation button:not(:disabled):active { transform: scale(.94); }
 .exercise-navigation button:disabled { opacity: .35; box-shadow: none; cursor: default; }
 .exercise-navigation button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.exercise-navigation button svg, .next-card-arrow svg { width: 14px; height: 14px; fill: currentColor; }
 
 .workout-page .page-header {
   align-items: flex-start;
