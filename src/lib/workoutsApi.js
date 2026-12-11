@@ -259,6 +259,7 @@ export async function saveWorkoutTemplate(values, existingTemplates) {
   const exercises = values.exercises.filter((exercise) => exercise.name.trim());
   if (!values.name.trim()) throw new Error("Give this workout a name.");
   if (values.workoutType !== "Run" && !exercises.length) throw new Error("Add at least one exercise.");
+  if (values.workoutType !== "Run" && exercises.some((exercise) => !Number.isInteger(Number(exercise.sets)) || Number(exercise.sets) < 1 || !Number.isInteger(Number(exercise.repMin)) || Number(exercise.repMin) < 1 || !Number.isInteger(Number(exercise.repMax)) || Number(exercise.repMax) < Number(exercise.repMin) || !Number.isFinite(Number(exercise.rest)) || Number(exercise.rest) < 0)) throw new Error("Check the sets, rep range, and rest time for each exercise.");
   const position = existingTemplates.findIndex((template) => template.id === values.id);
   const targetDistanceMiles = values.targetDistanceMiles === "" || values.targetDistanceMiles == null ? null : Number(values.targetDistanceMiles);
   if (targetDistanceMiles != null && (!Number.isFinite(targetDistanceMiles) || targetDistanceMiles <= 0)) throw new Error("Enter a valid planned distance.");
@@ -283,8 +284,7 @@ export async function saveWorkoutTemplate(values, existingTemplates) {
   return { id: templateId, key: row.template_key };
 }
 
-export async function deleteWorkoutTemplate(templateId, templateCount) {
-  if (templateCount <= 1) throw new Error("Keep at least one workout in your library.");
+export async function deleteWorkoutTemplate(templateId) {
   const { error } = await supabase.from("workout_templates").delete().eq("id", templateId);
   if (error) throw error;
 }

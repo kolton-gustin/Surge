@@ -8,11 +8,13 @@ A React and Vite workout tracker using Supabase for user accounts, workout sessi
 2. Run the original database scripts in their documented order, then run [supabase-multi-user.sql](./supabase-multi-user.sql). This replaces the old public-anonymous policies with authenticated, owner-only policies.
 3. If this is an upgrade from the former single-user app, use the commented migration block at the end of `supabase-multi-user.sql` to assign the existing data to its original account. Until then, old rows are deliberately invisible.
 
-Authentication is persisted by Supabase in the browser, so a user stays signed in on a device until they explicitly sign out. New accounts begin with an empty, private library and can build separate Lift and Run workout schedules in **Edit**. Run templates can include an optional planned distance; completed runs record distance in miles and average pace in minutes per mile. The four existing Lift workouts remain legacy data; assign them to the original account with the migration block described above.
+Authentication is persisted by Supabase in the browser, so a user stays signed in on a device until they explicitly sign out. New accounts begin with an empty, private library and can build separate Lift and Run workout schedules in **Profile**. Run templates can include an optional planned distance; completed runs record distance in miles and average pace in minutes per mile. The four existing Lift workouts remain legacy data; assign them to the original account with the migration block described above.
+
+Password-reset emails return to the origin where the reset was requested. Add each app origin (including the local Vite URL and production domain) to Supabase Authentication → URL Configuration → Redirect URLs, and configure email delivery in Supabase.
 
 ## Editable workout library
 
-Run [supabase-workout-library.sql](./supabase-workout-library.sql) once in the Supabase SQL Editor (after `supabase-anon-access.sql`). It creates the editable workout-template tables and seeds them with the original four routines. After that, use **Edit** on the Today screen to add, change, or delete workouts and configure their exercises, sets, rep range, and rest timer. Past completed workouts remain unchanged.
+Run [supabase-workout-library.sql](./supabase-workout-library.sql) once in the Supabase SQL Editor (after `supabase-anon-access.sql`). It creates the editable workout-template tables and seeds them with the original four routines. After that, use **Profile** to add, change, or delete workouts and configure their exercises, sets, rep range, and rest timer. Past completed workouts remain unchanged.
 
 Run [supabase-update-workout-plan.sql](./supabase-update-workout-plan.sql) afterward to apply the current four-workout plan and enable paired superset exercises.
 

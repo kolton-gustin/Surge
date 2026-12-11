@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { supabase, supabaseConfigured } from "./lib/supabaseClient.js";
 import { addWorkoutSet, cancelWorkout, createGoal, deleteGoal, deleteWorkoutTemplate, finishWorkout as finishWorkoutRecord, loadWorkoutData, loadWorkoutTemplates, recordBodyWeight, removeWorkoutSet, saveRunDetails, saveSet, saveWorkoutTemplate, setGoalCompleted, startWorkout } from "./lib/workoutsApi.js";
-import AuthGate from "./components/AuthGate.jsx";
+import AuthGate, { ResetPassword } from "./components/AuthGate.jsx";
 import BottomNav from "./components/BottomNav.jsx";
 import Modal from "./components/Modal.jsx";
 import GoalFields from "./components/GoalFields.jsx";
@@ -11,6 +11,7 @@ import GoalsPage from "./pages/GoalsPage.jsx";
 import ProgressPage from "./pages/ProgressPage.jsx";
 import TodayPage from "./pages/TodayPage.jsx";
 import WorkoutPage from "./pages/WorkoutPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
 
 const initialState = {
   sessions: [],
@@ -28,6 +29,7 @@ const initialState = {
 
 const activeExerciseStorageKey = (sessionId) => `surge_active_exercise_${sessionId}`;
 const restStorageKey = (sessionId) => `surge_rest_until_${sessionId}`;
+const recoveryStorageKey = "surge_password_recovery";
 
 function savedActiveExerciseIndex(sessionId) {
   if (!sessionId) return 0;
@@ -50,8 +52,12 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [celebrating, setCelebrating] = useState(false);
   const [error, setError] = useState("");
+  const [authMessage, setAuthMessage] = useState("");
+  const [recoveringPassword, setRecoveringPassword] = useState(() => { try { return window.sessionStorage.getItem(recoveryStorageKey) === "true"; } catch { return false; } });
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [templates, setTemplates] = useState([]);
+  const [editingTemplate, setEditingTemplate] = useState(null);
+  const [editorDirty, setEditorDirty] = useState(false);
 
   const refresh = async (currentTemplates = templates) => {
     const data = await loadWorkoutData(currentTemplates);
@@ -84,8 +90,12 @@ export default function App() {
     supabase.auth.getSession().then(({ data: { session: savedSession } }) => {
       if (alive) { setSession(savedSession); setAuthLoading(false); }
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (alive) { setSession(nextSession); setAuthLoading(false); }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (alive) {
+        if (event === "PASSWORD_RECOVERY") { try { window.sessionStorage.setItem(recoveryStorageKey, "true"); } catch { /* Storage unavailable. */ } setRecoveringPassword(true); setError(""); }
+        if (event === "SIGNED_OUT") { try { window.sessionStorage.removeItem(recoveryStorageKey); } catch { /* Storage unavailable. */ } setRecoveringPassword(false); }
+        setSession(nextSession); setAuthLoading(false);
+      }
     });
     return () => { alive = false; subscription.unsubscribe(); };
   }, []);
@@ -152,6 +162,19 @@ export default function App() {
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
     if (authError) throw authError;
   });
+  const requestPasswordReset = (email) => runAction(async () => {
+    setAuthMessage("");
+    const { error: authError } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/` });
+    if (authError) throw authError;
+    setAuthMessage("If an account exists for that email, a reset link is on its way. Check your inbox and spam folder.");
+  });
+  const updatePassword = (password) => runAction(async () => {
+    const { error: authError } = await supabase.auth.updateUser({ password });
+    if (authError) throw authError;
+    try { window.sessionStorage.removeItem(recoveryStorageKey); } catch { /* Storage unavailable. */ }
+    setRecoveringPassword(false);
+    setPage("today");
+  });
   const register = ({ email, password }) => runAction(async () => {
     const { data, error: authError } = await supabase.auth.signUp({ email, password });
     if (authError) throw authError;
@@ -163,6 +186,8 @@ export default function App() {
   });
 
   const navigate = (nextPage) => {
+    if (page === "workout-editor" && editorDirty && !window.confirm("Discard your unsaved workout changes?")) return;
+    setEditorDirty(false);
     // A focused number field can leave Mobile Safari's nested scroller offset
     // after switching tabs. Close its keyboard before replacing the page.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
@@ -182,7 +207,7 @@ export default function App() {
   const beginWorkout = () => runAction(async () => {
     if (!state.activeSession) {
       const template = templates.find((item) => item.key === selectedTemplate) || templates[0];
-      if (!template) throw new Error("Create a workout in Edit before starting.");
+      if (!template) throw new Error("Create a workout in Profile before starting.");
       await startWorkout(template);
     }
     await refresh();
@@ -269,27 +294,33 @@ export default function App() {
     setTemplates(nextTemplates);
     setSelectedTemplate(savedTemplate.key);
     await refresh(nextTemplates);
-    setModal(null);
+    setEditorDirty(false);
+    setPage("profile");
   });
 
   const removeTemplate = (template) => runAction(async () => {
-    await deleteWorkoutTemplate(template.id, templates.length);
+    await deleteWorkoutTemplate(template.id);
     const nextTemplates = await loadWorkoutTemplates();
     setTemplates(nextTemplates);
-    setSelectedTemplate((current) => current === template.key ? nextTemplates[0].key : current);
+    setSelectedTemplate((current) => current === template.key ? nextTemplates[0]?.key || null : current);
     await refresh(nextTemplates);
     setModal(null);
+    setEditorDirty(false);
+    setPage("profile");
   });
 
   if (!supabaseConfigured) return <main className="app-shell"><section className="page"><p className="form-error" role="alert">{error || "Supabase is not configured."}</p></section></main>;
   if (authLoading) return <main className="app-shell"><section className="page"><p className="subtle">Loading your account…</p></section></main>;
-  if (!session) return <main className="app-shell"><AuthGate onSignIn={signIn} onRegister={register} error={error} busy={busy} /></main>;
+  if (recoveringPassword && session) return <main className="app-shell"><ResetPassword onSubmit={updatePassword} error={error} busy={busy} /></main>;
+  if (!session) return <main className="app-shell"><AuthGate onSignIn={signIn} onRegister={register} onResetPassword={requestPasswordReset} error={error} message={authMessage} clearFeedback={() => { setError(""); setAuthMessage(""); }} busy={busy} /></main>;
   if (dataLoading) return <main className="app-shell"><section className="page"><p className="subtle">Loading your workouts…</p></section></main>;
 
   return (
     <main className="app-shell">
       {error && <div className="global-error" role="alert">{error}<button onClick={() => setError("")} aria-label="Dismiss">×</button></div>}
-      {page === "today" && <><div className="app-tools"><button type="button" className="auth-switch" onClick={signOut}>Sign out</button></div><TodayPage state={state} templates={templates} onStart={beginWorkout} selectedTemplate={selectedTemplate} onSelectTemplate={setSelectedTemplate} onEditWorkouts={() => setModal("workouts")} /></>}
+      {page === "today" && <TodayPage state={state} templates={templates} onStart={beginWorkout} selectedTemplate={selectedTemplate} onSelectTemplate={setSelectedTemplate} onProfile={() => navigate("profile")} onEditWorkouts={() => { setEditingTemplate(null); setPage("workout-editor"); }} />}
+      {page === "profile" && <ProfilePage email={session.user.email} templates={templates} onEdit={(template) => { setEditingTemplate(template); setPage("workout-editor"); }} onCreate={() => { setEditingTemplate(null); setPage("workout-editor"); }} onSignOut={signOut} busy={busy} />}
+      {page === "workout-editor" && <WorkoutLibrary template={editingTemplate} onDirty={() => setEditorDirty(true)} onSave={saveTemplate} onDelete={() => setModal("delete-workout")} onClose={() => navigate("profile")} busy={busy} />}
       {page === "workout" && <WorkoutPage state={state} setState={setState} onFinish={handleFinish} onCancel={() => setModal("cancel-workout")} onSaveSet={handleSaveSet} onAddSet={handleAddSet} onRemoveSet={handleRemoveSet} busy={busy} />}
       {page === "progress" && <ProgressPage state={state} templates={templates} setState={setState} onLogWeight={() => setModal("progress")} />}
       {page === "goals" && <GoalsPage state={state} onNewGoal={() => setModal("goal")} onComplete={(goalId) => changeGoalCompleted(goalId, true)} onReopen={(goalId) => changeGoalCompleted(goalId, false)} onDelete={(goal) => { setGoalToDelete(goal); setModal("delete-goal"); }} busy={busy} />}
@@ -297,7 +328,7 @@ export default function App() {
       {modal === "goal" && <Modal title="New goal" onClose={() => setModal(null)} onSubmit={submitGoal}>
         <GoalFields state={state} templates={templates} />
       </Modal>}
-      {modal === "workouts" && <WorkoutLibrary templates={templates} onSave={saveTemplate} onDelete={removeTemplate} onClose={() => setModal(null)} busy={busy} />}
+      {modal === "delete-workout" && editingTemplate && <Modal title="Delete workout?" onClose={() => setModal(null)} onSubmit={(event) => { event.preventDefault(); removeTemplate(editingTemplate); }} submitLabel="Delete workout" busy={busy}><p className="subtle">Delete “{editingTemplate.name}”? Completed workouts will remain in your history.</p></Modal>}
       {modal === "delete-goal" && goalToDelete && <Modal title="Delete goal?" onClose={() => { setModal(null); setGoalToDelete(null); }} onSubmit={submitDeleteGoal} submitLabel="Delete goal" busy={busy}>
         <p className="subtle">Delete “{goalToDelete.name}” permanently? This cannot be undone.</p>
       </Modal>}

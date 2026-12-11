@@ -17,11 +17,11 @@ function NavIcon({ name }) {
 }
 
 function BottomNav({ page, onNavigate }) {
-  const activeTab = tabs.some((tab) => tab.key === page) ? page : "today";
+  const activeTab = tabs.some((tab) => tab.key === page) ? page : null;
 
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
-      <span className={`nav-indicator is-${activeTab}`} aria-hidden="true" />
+      {activeTab && <span className={`nav-indicator is-${activeTab}`} aria-hidden="true" />}
       {tabs.map(({ key, label }) => (
         <button
           key={key}

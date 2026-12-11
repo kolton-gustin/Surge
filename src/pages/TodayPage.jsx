@@ -1,12 +1,15 @@
-import Header from "../components/Header.jsx";
 import "./TodayPage.css";
 
-function TodayPage({ state, templates, onStart, selectedTemplate, onSelectTemplate, onEditWorkouts }) {
+function TodayHeader({ date, onProfile }) {
+  return <header className="page-header today-header"><button type="button" className="today-profile-button" aria-label="Open profile" onClick={onProfile}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20c0-4 2.8-6.5 7-6.5s7 2.5 7 6.5" /></svg></button><div><p className="eyebrow">{date}</p><h1 className="title">Today</h1></div></header>;
+}
+
+function TodayPage({ state, templates, onStart, selectedTemplate, onSelectTemplate, onEditWorkouts, onProfile }) {
   const today = new Intl.DateTimeFormat("en", { weekday: "long", month: "short", day: "numeric" }).format(new Date());
   const template = templates.find((item) => item.key === selectedTemplate) || templates[0];
   if (!template) return (
     <section className="page today-page">
-      <Header eyebrow={today} title="Today" action={<button type="button" className="today-edit-workouts" onClick={onEditWorkouts}>Edit</button>} />
+      <TodayHeader date={today} onProfile={onProfile} />
       <article className="card today-card">
         <h2>Your workout library is empty</h2>
         <p className="subtle">Create a Lift or Run workout to build your schedule.</p>
@@ -21,7 +24,7 @@ function TodayPage({ state, templates, onStart, selectedTemplate, onSelectTempla
 
   return (
     <section className="page today-page">
-      <Header eyebrow={today} title="Today" action={<button type="button" className="today-edit-workouts" onClick={onEditWorkouts}>Edit</button>} />
+      <TodayHeader date={today} onProfile={onProfile} />
 
       <article className="card today-card">
         <div className="today-card-header">
@@ -46,7 +49,6 @@ function TodayPage({ state, templates, onStart, selectedTemplate, onSelectTempla
                   <span className="today-session-number">Session {index + 1}</span>
                   <strong className="today-session-name">{sessionTemplate.name}</strong>
                   <span className="today-session-description">{sessionTemplate.workoutType || "Lift"}</span>
-                  <span className="today-session-description">{sessionTemplate.description}</span>
                 </span>
                 {isDone && <span className="today-session-status">Complete</span>}
               </button>

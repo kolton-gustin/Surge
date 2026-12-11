@@ -2,6 +2,11 @@
   margin-bottom: 20px;
 }
 
+.today-page .today-header { justify-content: flex-start; gap: 14px; }
+.today-profile-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.today-profile-button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.today-profile-button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+
 .today-edit-workouts{border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--red);padding:8px 11px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
 
 .today-page .today-card {
