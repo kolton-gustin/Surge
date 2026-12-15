@@ -30,6 +30,7 @@ const initialState = {
 const activeExerciseStorageKey = (sessionId) => `surge_active_exercise_${sessionId}`;
 const restStorageKey = (sessionId) => `surge_rest_until_${sessionId}`;
 const recoveryStorageKey = "surge_password_recovery";
+const themeStorageKey = "surge_theme";
 
 function savedActiveExerciseIndex(sessionId) {
   if (!sessionId) return 0;
@@ -58,6 +59,14 @@ export default function App() {
   const [templates, setTemplates] = useState([]);
   const [editingTemplate, setEditingTemplate] = useState(null);
   const [editorDirty, setEditorDirty] = useState(false);
+  const [theme, setTheme] = useState(() => { try { return window.localStorage.getItem(themeStorageKey) === "dark" ? "dark" : "light"; } catch { return "light"; } });
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try { window.localStorage.setItem(themeStorageKey, theme); } catch { /* Keep the choice for this session. */ }
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    if (!celebrating) themeColor?.setAttribute("content", theme === "dark" ? "#171918" : "#ecede8");
+  }, [theme, celebrating]);
 
   const refresh = async (currentTemplates = templates) => {
     const data = await loadWorkoutData(currentTemplates);
@@ -319,7 +328,7 @@ export default function App() {
     <main className="app-shell">
       {error && <div className="global-error" role="alert">{error}<button onClick={() => setError("")} aria-label="Dismiss">×</button></div>}
       {page === "today" && <TodayPage state={state} templates={templates} onStart={beginWorkout} selectedTemplate={selectedTemplate} onSelectTemplate={setSelectedTemplate} onProfile={() => navigate("profile")} onEditWorkouts={() => { setEditingTemplate(null); setPage("workout-editor"); }} />}
-      {page === "profile" && <ProfilePage email={session.user.email} templates={templates} onEdit={(template) => { setEditingTemplate(template); setPage("workout-editor"); }} onCreate={() => { setEditingTemplate(null); setPage("workout-editor"); }} onSignOut={signOut} busy={busy} />}
+      {page === "profile" && <ProfilePage email={session.user.email} templates={templates} onEdit={(template) => { setEditingTemplate(template); setPage("workout-editor"); }} onCreate={() => { setEditingTemplate(null); setPage("workout-editor"); }} onSignOut={signOut} theme={theme} onThemeChange={setTheme} busy={busy} />}
       {page === "workout-editor" && <WorkoutLibrary template={editingTemplate} onDirty={() => setEditorDirty(true)} onSave={saveTemplate} onDelete={() => setModal("delete-workout")} onClose={() => navigate("profile")} busy={busy} />}
       {page === "workout" && <WorkoutPage state={state} setState={setState} onFinish={handleFinish} onCancel={() => setModal("cancel-workout")} onSaveSet={handleSaveSet} onAddSet={handleAddSet} onRemoveSet={handleRemoveSet} busy={busy} />}
       {page === "progress" && <ProgressPage state={state} templates={templates} setState={setState} onLogWeight={() => setModal("progress")} />}

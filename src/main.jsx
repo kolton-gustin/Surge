@@ -4,6 +4,7 @@ import App from "./App.jsx";
 import "./index.css";
 import "./auth.css";
 import "./mobile.css";
+import "./dark.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

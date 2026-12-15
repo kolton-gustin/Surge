@@ -1,0 +1,33 @@
+.profile-appearance{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:-14px;margin-bottom:30px}.profile-appearance>div{display:grid;gap:4px}.profile-appearance strong{font-size:14px}.profile-appearance div span{color:var(--muted);font-size:12px}.theme-switch{position:relative;width:48px;height:28px;flex:none;padding:3px;border:0;border-radius:20px;background:#c9cbc5;cursor:pointer}.theme-switch[aria-checked="true"]{background:#b3463d}.theme-switch span{display:block;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}.theme-switch[aria-checked="true"] span{transform:translateX(20px)}.theme-switch:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+
+html[data-theme="dark"]{color-scheme:dark;--ink:#f2f0ec;--muted:#b6b9b3;--line:#444943;--paper:#262a27;--red:#ee9b91;--blush:#4b302e;background:#171918;color:var(--ink)}
+html[data-theme="dark"] body,html[data-theme="dark"] .app-shell{background:#171918;color:var(--ink)}
+html[data-theme="dark"] .app-shell .bottom-nav,html[data-theme="dark"] .modal,html[data-theme="dark"] .profile-workout,html[data-theme="dark"] .today-profile-button,html[data-theme="dark"] .exercise-navigation button,html[data-theme="dark"] .goals-tabs,html[data-theme="dark"] .progress-tabs,html[data-theme="dark"] .button.outline{background:#262a27;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,html[data-theme="dark"] .workout-page .set-input,html[data-theme="dark"] .workout-page .set-row.complete .set-input{background:#1c201d;color:var(--ink);border-color:#535952}
+html[data-theme="dark"] input::placeholder{color:#9fa49e}
+html[data-theme="dark"] .today-session-tile,html[data-theme="dark"] .workout-editor-page .library-exercise,html[data-theme="dark"] .progress-metric,html[data-theme="dark"] .progress-recent-row{background:#202420;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .today-session-tile.selected,html[data-theme="dark"] .profile-add,html[data-theme="dark"] .profile-workout-index,html[data-theme="dark"] .workout-page .exercise-target,html[data-theme="dark"] .goals-card.reached{background:#49302e;color:#f3b3ab;border-color:#8e5b56}
+html[data-theme="dark"] .today-session-index,html[data-theme="dark"] .workout-page .check-set,html[data-theme="dark"] .workout-page .rest-skip,html[data-theme="dark"] .workout-page .add-set,html[data-theme="dark"] .library-add-exercise,html[data-theme="dark"] .progress-lift-field select{background:#303531;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .today-session-tile.done .today-session-index,html[data-theme="dark"] .workout-page .set-row.complete .check-set{background:#a43e36;color:#fff;border-color:#a43e36}
+html[data-theme="dark"] .workout-page .exercise-card,html[data-theme="dark"] .workout-page .set-row,html[data-theme="dark"] .goals-card-actions,html[data-theme="dark"] .progress-recent-row,html[data-theme="dark"] .workout-log-details{border-color:var(--line)}
+html[data-theme="dark"] .workout-page .set-row.complete{background:#49302e}
+html[data-theme="dark"] .workout-page .workout-summary,html[data-theme="dark"] .goals-summary{background:#303531;color:var(--ink)}
+html[data-theme="dark"] .workout-page .rest-card{background:#49302e;border-color:#79504c;color:#f3b3ab}
+html[data-theme="dark"] .workout-page .rest-hint{color:#d2aaa3}
+html[data-theme="dark"] .workout-page .next-exercise-card{background:#262a27;color:var(--ink)}
+html[data-theme="dark"] .workout-page .next-exercise-card.ready{background:#a43e36;color:#fff}
+html[data-theme="dark"] .button:not(.outline),html[data-theme="dark"] .finish-workout-cta{background:#a43e36;color:#fff}
+html[data-theme="dark"] .nav-indicator,html[data-theme="dark"] .progress-tab.active,html[data-theme="dark"] .goals-tabs button.active{background:#a43e36;color:#fff}
+html[data-theme="dark"] .nav-button:not(.active) img{filter:invert(1)}
+html[data-theme="dark"] .progress-chart-grid{stroke:#50554f}html[data-theme="dark"] .progress-chart-area{fill:#523432}html[data-theme="dark"] .progress-chart-point{fill:#262a27}
+html[data-theme="dark"] .global-error{background:#4b302e;color:#ffd1cb;border-color:#8e5b56}html[data-theme="dark"] .auth-message{color:#a7d2b0}
+html[data-theme="dark"] .progress-log-button{background:#49302e;color:#f3b3ab}
+html[data-theme="dark"] .goals-type{background:transparent;color:#d98779}
+html[data-theme="dark"] .goals-percent{background:#46312c;color:#e5a092}
+html[data-theme="dark"] .goals-track{background:#46312c}
+html[data-theme="dark"] .goals-track span{background:#c66f5e}
+html[data-theme="dark"] .goals-card-actions .goals-delete-button{color:#d98779}
+html[data-theme="dark"] .workout-page .next-card-arrow{background:#414741;color:#d1d4ce}
+html[data-theme="dark"] .workout-page .next-exercise-card.ready .next-card-arrow{background:rgba(255,255,255,.2);color:#fff}
+html[data-theme="dark"] .progress-metric,html[data-theme="dark"] .progress-recent-row{background:transparent}
+@media(prefers-reduced-motion:reduce){.theme-switch span{transition:none}}
